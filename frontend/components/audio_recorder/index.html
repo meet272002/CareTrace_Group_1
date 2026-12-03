@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareTrace Recorder</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: transparent;
+    color: #e2e8f0;
+    padding: 16px;
+    min-height: 180px;
+  }
+
+  .recorder {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ---- Buttons ---- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+  }
+  .btn-start:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 18px rgba(99,102,241,.45); }
+
+  .btn-stop {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+  }
+  .btn-stop:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 4px 18px rgba(239,68,68,.45); }
+
+  .btn-reset {
+    background: rgba(255,255,255,0.08);
+    color: #94a3b8;
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+  .btn-reset:not(:disabled):hover { background: rgba(255,255,255,0.14); }
+
+  /* ---- Status row ---- */
+  .status-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    min-height: 24px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #64748b;
+    flex-shrink: 0;
+  }
+  .dot.recording {
+    background: #ef4444;
+    animation: pulse 1s infinite;
+  }
+  .dot.done { background: #22c55e; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: .6; transform: scale(.85); }
+  }
+
+  .timer { font-weight: 600; color: #818cf8; letter-spacing: .05em; min-width: 44px; }
+  .status-text { color: #94a3b8; }
+
+  /* ---- Audio preview ---- */
+  .preview-label {
+    font-size: 12px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin-bottom: 4px;
+  }
+  audio {
+    width: 100%;
+    border-radius: 8px;
+    outline: none;
+  }
+
+  /* ---- Button row ---- */
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  /* ---- Error / info ---- */
+  .error-msg {
+    background: rgba(239,68,68,.12);
+    border: 1px solid rgba(239,68,68,.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #f87171;
+    font-size: 13px;
+  }
+  .info-msg {
+    background: rgba(99,102,241,.1);
+    border: 1px solid rgba(99,102,241,.25);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #a5b4fc;
+    font-size: 13px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<!--
+  Official Streamlit component communication library.
+  It provides window.Streamlit.setComponentValue() to pass data back to Python.
+-->
+<script src="https://unpkg.com/streamlit-component-lib@2.0.0/dist/index.js"></script>
+
+<div class="recorder" id="recorder-ui">
+
+  <!-- State: idle -->
+  <div id="state-idle" class="">
+    <div class="btn-row">
+      <button class="btn btn-start" id="btn-start">🎙️ Start Recording</button>
+    </div>
+    <div class="info-msg" id="mic-hint">
+      🔒 Your browser will ask for microphone permission when you click Start.
+    </div>
+  </div>
+
+  <!-- State: recording -->
+  <div id="state-recording" class="hidden">
+    <div class="status-row">
+      <div class="dot recording" id="rec-dot"></div>
+      <span class="timer" id="timer-display">00:00</span>
+      <span class="status-text">Recording in progress…</span>
+    </div>
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn btn-stop" id="btn-stop">⏹ Stop Recording</button>
+    </div>
+  </div>
+
+  <!-- State: preview -->
+  <div id="state-preview" class="hidden">
+    <div class="status-row">
+      <div class="dot done"></div>
+      <span class="status-text">Recording complete — preview and submit below.</span>
+      <span class="timer" id="duration-display"></span>
+    </div>
+    <div style="margin-top:4px;">
+      <div class="preview-label">🎧 Preview your recording</div>
+      <audio id="audio-preview" controls></audio>
+    </div>
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn btn-start" id="btn-submit">🚀 Submit Recording</button>
+      <button class="btn btn-reset" id="btn-reset">🔄 Record Again</button>
+    </div>
+  </div>
+
+  <!-- Error display -->
+  <div id="error-display" class="hidden error-msg"></div>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- State ----
+  let mediaRecorder = null;
+  let audioChunks   = [];
+  let startTime     = null;
+  let timerInterval = null;
+  let recordedBlob  = null;
+  let submitted     = false;
+
+  // ---- DOM refs ----
+  const stateIdle      = document.getElementById("state-idle");
+  const stateRecording = document.getElementById("state-recording");
+  const statePreview   = document.getElementById("state-preview");
+  const errorDisplay   = document.getElementById("error-display");
+  const timerDisplay   = document.getElementById("timer-display");
+  const durationDisplay= document.getElementById("duration-display");
+  const audioPreview   = document.getElementById("audio-preview");
+  const btnStart       = document.getElementById("btn-start");
+  const btnStop        = document.getElementById("btn-stop");
+  const btnSubmit      = document.getElementById("btn-submit");
+  const btnReset       = document.getElementById("btn-reset");
+  const micHint        = document.getElementById("mic-hint");
+
+  // ---- Helpers ----
+  function showState(name) {
+    stateIdle.classList.add("hidden");
+    stateRecording.classList.add("hidden");
+    statePreview.classList.add("hidden");
+    if (name === "idle")      stateIdle.classList.remove("hidden");
+    if (name === "recording") stateRecording.classList.remove("hidden");
+    if (name === "preview")   statePreview.classList.remove("hidden");
+  }
+
+  function showError(msg) {
+    errorDisplay.textContent = "❌ " + msg;
+    errorDisplay.classList.remove("hidden");
+  }
+
+  function clearError() {
+    errorDisplay.classList.add("hidden");
+    errorDisplay.textContent = "";
+  }
+
+  function formatTime(secs) {
+    const m = Math.floor(secs / 60).toString().padStart(2, "0");
+    const s = (secs % 60).toString().padStart(2, "0");
+    return `${m}:${s}`;
+  }
+
+  function startTimer() {
+    startTime = Date.now();
+    timerInterval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      timerDisplay.textContent = formatTime(elapsed);
+    }, 500);
+  }
+
+  function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    const elapsed = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
+    return elapsed;
+  }
+
+  // ---- MIME type selection ----
+  function getBestMimeType() {
+    const candidates = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/ogg;codecs=opus",
+      "audio/ogg",
+      "audio/mp4",
+    ];
+    for (const type of candidates) {
+      if (MediaRecorder.isTypeSupported(type)) return type;
+    }
+    return "";  // let browser choose
+  }
+
+  // ---- Start recording ----
+  btnStart.addEventListener("click", async () => {
+    clearError();
+    submitted = false;
+    recordedBlob = null;
+    audioChunks = [];
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showError("Your browser does not support microphone recording. Please use Chrome, Firefox, or Edge.");
+      return;
+    }
+
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    } catch (err) {
+      if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+        showError("Microphone permission was denied. Please allow microphone access in your browser settings and try again.");
+      } else if (err.name === "NotFoundError" || err.name === "DevicesNotFoundError") {
+        showError("No microphone was found. Please connect a microphone and try again.");
+      } else {
+        showError("Could not access microphone: " + err.message);
+      }
+      return;
+    }
+
+    const mimeType = getBestMimeType();
+    const options  = mimeType ? { mimeType } : {};
+
+    try {
+      mediaRecorder = new MediaRecorder(stream, options);
+    } catch (err) {
+      showError("Could not start recorder: " + err.message);
+      stream.getTracks().forEach(t => t.stop());
+      return;
+    }
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) audioChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const duration = stopTimer();
+      if (audioChunks.length === 0) {
+        showError("No audio was captured. Please try again.");
+        showState("idle");
+        return;
+      }
+      const finalMime = mimeType || "audio/webm";
+      recordedBlob = new Blob(audioChunks, { type: finalMime });
+      if (recordedBlob.size < 1000) {
+        showError("Recording is too short. Please record for at least 2 seconds.");
+        showState("idle");
+        return;
+      }
+      if (recordedBlob.size > 50 * 1024 * 1024) {
+        showError("Recording is too large (max 50 MB). Please record a shorter update.");
+        showState("idle");
+        return;
+      }
+      const url = URL.createObjectURL(recordedBlob);
+      audioPreview.src = url;
+      durationDisplay.textContent = formatTime(duration);
+      showState("preview");
+    };
+
+    mediaRecorder.onerror = (e) => {
+      showError("Recording error: " + (e.error ? e.error.message : "Unknown error"));
+      showState("idle");
+    };
+
+    mediaRecorder.start(500);  // collect data every 500 ms
+    startTimer();
+    showState("recording");
+    micHint.classList.add("hidden");
+  });
+
+  // ---- Stop recording ----
+  btnStop.addEventListener("click", () => {
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      mediaRecorder.stop();
+    }
+  });
+
+  // ---- Reset ----
+  btnReset.addEventListener("click", () => {
+    recordedBlob = null;
+    audioChunks  = [];
+    submitted    = false;
+    if (audioPreview.src) {
+      URL.revokeObjectURL(audioPreview.src);
+      audioPreview.src = "";
+    }
+    clearError();
+    showState("idle");
+  });
+
+  // ---- Submit ----
+  btnSubmit.addEventListener("click", () => {
+    if (!recordedBlob || submitted) return;
+    if (recordedBlob.size < 1000) {
+      showError("Recording is too short. Please record at least 2 seconds.");
+      return;
+    }
+    submitted = true;
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = "⏳ Sending…";
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      // reader.result is a data URL: "data:audio/webm;base64,XXXX..."
+      const dataUrl = reader.result;
+      const base64  = dataUrl.split(",")[1];
+      const mime    = recordedBlob.type || "audio/webm";
+      const ext     = mime.includes("ogg") ? ".ogg" : (mime.includes("mp4") ? ".mp4" : ".webm");
+
+      // Send to Python via Streamlit component API
+      window.Streamlit.setComponentValue({
+        audio_base64: base64,
+        mime_type: mime,
+        filename: "recording" + ext,
+        size_bytes: recordedBlob.size,
+      });
+    };
+    reader.readAsDataURL(recordedBlob);
+  });
+
+  // ---- Streamlit lifecycle ----
+  window.Streamlit.setFrameHeight(220);
+
+  // After submission, the component may re-render; keep submitted state
+  window.Streamlit.events.addEventListener(window.Streamlit.RENDER_EVENT, (event) => {
+    // args come from Python: currently unused
+  });
+
+  window.Streamlit.setComponentReady();
+})();
+</script>
+</body>
+</html>

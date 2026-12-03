@@ -1,0 +1,47 @@
+# ============================================================
+# CareTrace – Python Dependencies
+# ============================================================
+# Install with: pip install -r requirements.txt
+# Or use the venv: .venv/bin/pip install -r requirements.txt
+
+# ---- Web framework ----
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9        # for file uploads
+
+# ---- Frontend ----
+streamlit>=1.35.0
+# Live audio recording uses a custom st.components.v1 component (no extra package needed)
+# The browser's native MediaRecorder API is used via frontend/components/audio_recorder/
+
+# ---- Configuration ----
+python-dotenv>=1.0.0
+
+# ---- Authentication ----
+python-jose[cryptography]>=3.3.0
+bcrypt>=4.0.1
+
+# ---- Data validation ----
+pydantic[email]>=2.7.0
+email-validator>=2.1.0
+
+# ---- HTTP client ----
+requests>=2.31.0
+
+# ---- AI Providers ----
+google-genai>=1.0.0            # Gemini primary provider
+
+# ---- Audio / ASR ----
+# IndicConformer (AI4Bharat) – install separately if needed:
+#   pip install ai4bharat-indic-conformer
+# Whisper fallback:
+faster-whisper>=1.0.3
+soundfile>=0.12.1
+numpy>=1.24.0
+
+# ---- PDF export ----
+reportlab>=4.2.0
+
+# ---- Testing ----
+pytest>=8.2.0
+httpx>=0.27.0                  # for TestClient async support

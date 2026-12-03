@@ -1,0 +1,90 @@
+README.md:26: leftover conflict marker
+README.md:33: leftover conflict marker
+README.md:43: leftover conflict marker
+README.md:58: leftover conflict marker
+README.md:453: leftover conflict marker
+README.md:609: leftover conflict marker
+backend/api/routes.py:10: leftover conflict marker
+backend/api/routes.py:14: leftover conflict marker
+backend/api/routes.py:15: leftover conflict marker
+backend/api/routes.py:26: leftover conflict marker
+backend/api/routes.py:33: leftover conflict marker
+backend/api/routes.py:34: leftover conflict marker
+backend/api/routes.py:67: leftover conflict marker
+backend/api/routes.py:72: leftover conflict marker
+backend/api/routes.py:77: leftover conflict marker
+backend/api/routes.py:111: leftover conflict marker
+backend/api/routes.py:132: leftover conflict marker
+backend/api/routes.py:140: leftover conflict marker
+backend/api/routes.py:146: leftover conflict marker
+backend/api/routes.py:150: leftover conflict marker
+backend/api/routes.py:166: leftover conflict marker
+backend/api/routes.py:181: leftover conflict marker
+backend/api/routes.py:192: leftover conflict marker
+backend/api/routes.py:213: leftover conflict marker
+backend/main.py:24: leftover conflict marker
+backend/main.py:31: leftover conflict marker
+backend/main.py:44: leftover conflict marker
+backend/main.py:49: leftover conflict marker
+backend/main.py:62: leftover conflict marker
+backend/main.py:119: leftover conflict marker
+backend/services/appointment.py:137: trailing whitespace.
+[32m+[m[32mThis report will be shared with the patient's healthcare provider.[m[41m [m
+backend/services/extraction.py:1: leftover conflict marker
+backend/services/extraction.py:23: leftover conflict marker
+backend/services/extraction.py:84: leftover conflict marker
+backend/services/extraction.py:115: leftover conflict marker
+backend/services/extraction.py:137: leftover conflict marker
+backend/services/extraction.py:168: leftover conflict marker
+backend/services/issues.py:18: leftover conflict marker
+backend/services/issues.py:22: leftover conflict marker
+backend/services/issues.py:25: leftover conflict marker
+backend/services/issues.py:34: leftover conflict marker
+backend/services/issues.py:48: leftover conflict marker
+backend/services/issues.py:52: leftover conflict marker
+backend/services/issues.py:297: leftover conflict marker
+backend/services/issues.py:391: leftover conflict marker
+backend/services/issues.py:403: leftover conflict marker
+backend/services/summary.py:331: trailing whitespace.
+[32m+[m[32mWrite the summary in {language_name}. Focus on progression and patterns.[m[41m [m
+backend/services/translation.py:8: leftover conflict marker
+backend/services/translation.py:16: leftover conflict marker
+backend/services/translation.py:19: leftover conflict marker
+backend/services/translation.py:119: leftover conflict marker
+backend/services/translation.py:138: leftover conflict marker
+backend/services/translation.py:150: leftover conflict marker
+backend/services/translation.py:159: leftover conflict marker
+backend/services/translation.py:164: leftover conflict marker
+backend/services/translation.py:168: leftover conflict marker
+config/settings.py:15: leftover conflict marker
+config/settings.py:22: leftover conflict marker
+config/settings.py:28: leftover conflict marker
+config/settings.py:43: leftover conflict marker
+config/settings.py:74: leftover conflict marker
+config/settings.py:140: leftover conflict marker
+docs/api.md:3: trailing whitespace.
+[32m+[m[32m**Base URL**: `http://localhost:8000/api/v1`[m[41m  [m
+docs/api.md:4: trailing whitespace.
+[32m+[m[32m**Authentication**: Bearer JWT (`Authorization: Bearer <token>`)[m[41m  [m
+frontend/app.py:239: leftover conflict marker
+frontend/app.py:252: leftover conflict marker
+frontend/app.py:253: leftover conflict marker
+frontend/app.py:269: leftover conflict marker
+frontend/app.py:296: leftover conflict marker
+frontend/app.py:305: leftover conflict marker
+frontend/app.py:360: leftover conflict marker
+frontend/app.py:379: leftover conflict marker
+frontend/app.py:387: leftover conflict marker
+frontend/app.py:592: leftover conflict marker
+frontend/app.py:655: leftover conflict marker
+frontend/app.py:755: leftover conflict marker
+frontend/app.py:798: trailing whitespace.
+[32m+[m[32m            **Supported formats:** WAV, MP3, M4A, OGG, WebM, FLAC[m[41m  [m
+frontend/app.py:799: trailing whitespace.
+[32m+[m[32m            **Max size:** 50 MB[m[41m  [m
+frontend/app.py:839: leftover conflict marker
+frontend/app.py:846: leftover conflict marker
+frontend/app.py:1155: leftover conflict marker
+test/test_issues.py:92: leftover conflict marker
+test/test_issues.py:107: leftover conflict marker
+test/test_issues.py:127: leftover conflict marker

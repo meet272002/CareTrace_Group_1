@@ -1,0 +1,26 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv-old
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Temporary audio
+*.wav
+*.mp3
+*.m4a
+*.ogg
+
+# Generated files
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
